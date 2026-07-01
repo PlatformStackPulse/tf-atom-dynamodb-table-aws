@@ -3,9 +3,39 @@
 [![CI](https://github.com/PlatformStackPulse/tf-atom-dynamodb-table-aws/actions/workflows/ci.yml/badge.svg)](https://github.com/PlatformStackPulse/tf-atom-dynamodb-table-aws/actions/workflows/ci.yml)
 ![Terraform](https://img.shields.io/badge/terraform-%3E%3D1.6.0-blueviolet)
 
-## Purpose
+Provisions a single AWS DynamoDB table with tf-label naming, configurable billing, keys, indexes, encryption, PITR, and TTL.
 
-Single DynamoDB table with configurable billing, hash/range keys, and optional GSIs/LSIs.
+## Features
+
+- **tf-label naming** — table name is derived from the standard `namespace`/`stage`/`name` context (`module.this.id`), with consistent tags applied automatically.
+- **Configurable billing** — `PAY_PER_REQUEST` (default) or `PROVISIONED` with per-table and per-GSI `read_capacity`/`write_capacity`.
+- **Primary key** — required `hash_key` plus optional `range_key`, backed by explicit `dynamodb_attributes` definitions.
+- **Global & local secondary indexes** — declare any number of GSIs (`global_secondary_indexes`) and LSIs (`local_secondary_indexes`).
+- **Point-in-time recovery** — enabled by default via `point_in_time_recovery_enabled`.
+- **Server-side encryption** — enabled by default, with optional customer-managed `kms_key_arn`.
+- **TTL support** — opt-in time-to-live via `ttl_enabled` and `ttl_attribute_name`.
+- **Deletion protection** — guard against accidental deletion with `deletion_protection_enabled`.
+- **Toggleable** — set `enabled = false` to create no resources (all outputs return `null`).
+
+## Usage
+
+```hcl
+module "table" {
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-dynamodb-table-aws.git?ref=v1.0.0"
+
+  namespace = "eg"
+  stage     = "prod"
+  name      = "sessions"
+
+  hash_key = "PK"
+  dynamodb_attributes = [
+    {
+      name = "PK"
+      type = "S"
+    }
+  ]
+}
+```
 
 ## Module Documentation
 
@@ -81,3 +111,13 @@ Single DynamoDB table with configurable billing, hash/range keys, and optional G
 | <a name="output_name"></a> [name](#output\_name) | Name of the DynamoDB table |
 | <a name="output_stream_arn"></a> [stream\_arn](#output\_stream\_arn) | ARN of the DynamoDB table stream |
 <!-- END_TF_DOCS -->
+
+## Tests
+
+Plan-only unit tests run against a mocked AWS provider (no real AWS calls, no credentials required):
+
+```bash
+terraform init -backend=false && terraform test -test-directory=tests/unit
+```
+
+(or `make test`, which runs the same suite via `terraform test -filter=tests/unit/`).
