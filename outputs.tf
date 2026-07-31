@@ -22,3 +22,8 @@ output "stream_arn" {
   description = "ARN of the DynamoDB table stream"
   value       = try(aws_dynamodb_table.this[0].stream_arn, null)
 }
+
+output "stream_label" {
+  description = "Timestamp label of the DynamoDB table stream (unique identifier for the stream)"
+  value       = try(aws_dynamodb_table.this[0].stream_label, null)
+}

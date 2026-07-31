@@ -45,6 +45,40 @@ run "creates_when_enabled" {
 }
 
 # ---------------------------------------------------------------------------
+# Test: streams are disabled by default
+# ---------------------------------------------------------------------------
+run "streams_disabled_by_default" {
+  command = plan
+
+  assert {
+    condition     = aws_dynamodb_table.this[0].stream_enabled == false
+    error_message = "stream_enabled should default to false."
+  }
+}
+
+# ---------------------------------------------------------------------------
+# Test: streams can be enabled with a view type
+# ---------------------------------------------------------------------------
+run "streams_enabled_with_view_type" {
+  command = plan
+
+  variables {
+    stream_enabled   = true
+    stream_view_type = "NEW_AND_OLD_IMAGES"
+  }
+
+  assert {
+    condition     = aws_dynamodb_table.this[0].stream_enabled == true
+    error_message = "stream_enabled should be true when set."
+  }
+
+  assert {
+    condition     = aws_dynamodb_table.this[0].stream_view_type == "NEW_AND_OLD_IMAGES"
+    error_message = "stream_view_type should propagate to the resource."
+  }
+}
+
+# ---------------------------------------------------------------------------
 # Test: module creates nothing when disabled
 # ---------------------------------------------------------------------------
 run "disabled_creates_nothing" {
