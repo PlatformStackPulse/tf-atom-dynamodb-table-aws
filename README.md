@@ -27,7 +27,7 @@ Provisions a single AWS DynamoDB table with tf-label naming, configurable billin
 
 ```hcl
 module "table" {
-  source = "git::https://github.com/PlatformStackPulse/tf-atom-dynamodb-table-aws.git?ref=v1.0.0"
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-dynamodb-table-aws.git?ref=v1.2.0"
 
   namespace = "eg"
   stage     = "prod"
